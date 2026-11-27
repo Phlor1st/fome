@@ -143,6 +143,16 @@ def test_save_and_load_roundtrip(tmp_path):
     assert np.allclose(values, s.eps_real, rtol=1e-6)
 
 
+def test_save_with_ev_axis_keeps_wavelength_in_nm(tmp_path):
+    s = calculate_spectrum(METAL, WAVELENGTHS)
+    path = save_spectrum(tmp_path / "metal_ev.txt", s, ["n", "k"], METAL, x_axis="ev")
+
+    table = np.loadtxt(path)
+    assert table.shape == (len(WAVELENGTHS), 4)       # λ, E, n, k
+    assert np.allclose(table[:, 0], s.wavelength_nm)  # по условию файлы — в нанометрах
+    assert np.allclose(table[:, 1], 1240 / s.wavelength_nm)
+
+
 def test_comparison_of_identical_spectra_gives_zero_rms():
     s = calculate_spectrum(GLASS, WAVELENGTHS, film_thickness_nm=1000)
     c = compare_with_experiment(s.wavelength_nm, s.film_T_percent, s.wavelength_nm[::7], s.film_T_percent[::7])

@@ -76,6 +76,7 @@ class PlotGrid(QWidget):
                     color=curve.color,
                     label=curve.label,
                     linewidth=EXPERIMENT_LINE_WIDTH if curve.experiment else LINE_WIDTH,
+                    zorder=2 if curve.experiment else 3,  # расчёт поверх шумного эксперимента
                 )
             ax.set_title(panel.title)
             ax.set_xlabel(panel.x_label)

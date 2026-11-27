@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import numpy as np
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -82,6 +83,17 @@ class FilmWindow(QMainWindow):
             grid.addWidget(self.file_labels[key], row, 1)
             grid.addWidget(self.rms_labels[key], row, 2)
 
+        # Эталон из текущего расчёта — без промежуточного файла
+        use_current = QPushButton("📌 Текущий расчёт → в эксперимент")
+        use_current.setToolTip(
+            "Запомнить рассчитанные сейчас T и R как «эксперимент» (без сохранения в файл).\n"
+            "Потом меняйте параметры — эталон останется на месте. Удобно проверить подгонку\n"
+            "или сравнить два набора параметров."
+        )
+        use_current.clicked.connect(self.use_current_as_experiment)
+        grid.addWidget(use_current, 3, 0)
+        grid.addWidget(QLabel("T и R из текущих параметров становятся эталоном — файл не нужен"), 3, 1, 1, 2)
+
         save_nk = QPushButton("💾 Сохранить n и k…")
         save_nk.clicked.connect(lambda: self.save(["n", "k"], "n_k.txt"))
         save_tr = QPushButton("💾 Сохранить T и R…")
@@ -120,6 +132,19 @@ class FilmWindow(QMainWindow):
             return
         self.experiments[key] = (wavelength, values, Path(path).name)
         self.file_labels[key].setText(f"{Path(path).name}  ({len(wavelength)} точек)")
+        self.redraw()
+
+    def use_current_as_experiment(self):
+        """Копирует текущие расчётные T и R в оба слота эксперимента."""
+        if self.spectrum is None:
+            return
+        name = f"эталон, d = {self.spectrum.film_thickness_nm:g} нм"  # коротко: имя идёт в легенду
+        for key in FILM_PLOTS:
+            values = getattr(self.spectrum, key)
+            finite = np.isfinite(values)  # при отрицательных Γ бывают переполнения — их не берём
+            self.experiments[key] = (self.spectrum.wavelength_nm[finite].copy(), values[finite].copy(), name)
+            self.file_labels[key].setText(f"{name}  ({finite.sum()} точек)")
+        self.statusBar().showMessage("Текущий расчёт запомнен как эксперимент", 5000)
         self.redraw()
 
     def recalculate(self):

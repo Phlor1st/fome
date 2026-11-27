@@ -79,11 +79,13 @@ def save_spectrum(path, spectrum: Spectrum, quantities, material: Material, x_ax
 
     quantities — список ключей из SPECTRUM_QUANTITIES, например ["n", "k"]
     x_axis     — "nm" (по умолчанию) или "ev"
+
+    Первый столбец всегда длина волны в нм (по условию файлы — в нанометрах);
+    при x_axis="ev" вторым столбцом добавляется энергия фотона в эВ.
     """
+    columns = {"wavelength_nm": spectrum.wavelength_nm}
     if x_axis == "ev":
-        columns = {"energy_eV": spectrum.energy_ev}
-    else:
-        columns = {"wavelength_nm": spectrum.wavelength_nm}
+        columns["energy_eV"] = spectrum.energy_ev
 
     for key in quantities:
         columns[key] = getattr(spectrum, key)

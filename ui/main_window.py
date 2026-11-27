@@ -5,6 +5,8 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QHBoxLayout,
     QLabel,
@@ -13,6 +15,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSplitter,
+    QTextBrowser,
     QVBoxLayout,
     QWidget,
 )
@@ -32,7 +35,7 @@ MAIN_PLOTS = {
     "eps_imag": ("ε'' — мнимая часть ε", "ε''"),
     "n": ("n — реальная часть N", "n"),
     "k": ("k — мнимая часть N", "k"),
-    "R12": ("R₁₂ — отражение от полубесконечной среды", "R₁₂"),
+    "R12": ("R₁₂ — коэф. отражения", "R₁₂"),  # короткий заголовок: на 1366 px длинные налезают
     "phase12_rad": ("φ₁₂ — фаза отражения", "φ₁₂, рад"),
     "alpha_cm1": ("α — коэффициент поглощения", "α, см⁻¹"),
 }
@@ -41,6 +44,23 @@ X_AXES = {
     "nm": ("Длина волны λ, нм", "wavelength_nm"),
     "ev": ("Энергия фотона E, эВ", "energy_ev"),
 }
+
+
+def show_html_dialog(parent, title, html):
+    """Длинный текст в окне с прокруткой: не выше 80 % экрана, кнопка OK всегда видна."""
+    dialog = QDialog(parent)
+    dialog.setWindowTitle(title)
+    text = QTextBrowser()
+    text.setOpenExternalLinks(True)
+    text.setHtml(html)
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
+    buttons.accepted.connect(dialog.accept)
+    layout = QVBoxLayout(dialog)
+    layout.addWidget(text)
+    layout.addWidget(buttons)
+    available = dialog.screen().availableGeometry()
+    dialog.resize(min(720, available.width() - 40), int(available.height() * 0.8))
+    dialog.exec()
 
 
 class MainWindow(QMainWindow):
@@ -96,6 +116,11 @@ class MainWindow(QMainWindow):
             checks_row.addWidget(box)
         checks_row.addStretch()
 
+        # Кнопки разнесены по двум строкам, чтобы окно влезало в экран 1366 px.
+        save_button = QPushButton("💾 Сохранить отмеченные…")
+        save_button.clicked.connect(self.save)
+        checks_row.addWidget(save_button)
+
         options_row = QHBoxLayout()
         options_row.addWidget(QLabel("Ось X:"))
         self.x_axis = QComboBox()
@@ -117,13 +142,11 @@ class MainWindow(QMainWindow):
         options_row.addWidget(self.autoscale)
         options_row.addStretch()
 
-        save_button = QPushButton("💾 Сохранить отмеченные…")
-        save_button.clicked.connect(self.save)
         film_button = QPushButton("Плёнка и эксперимент…")
         film_button.clicked.connect(self.open_film_window)
         angular_button = QPushButton("Падение под углом…")
         angular_button.clicked.connect(self.open_angular_window)
-        for button in (save_button, film_button, angular_button):
+        for button in (film_button, angular_button):
             options_row.addWidget(button)
 
         layout.addLayout(checks_row)
@@ -219,7 +242,7 @@ class MainWindow(QMainWindow):
         self.angular_window.raise_()
 
     def show_instruction(self):
-        QMessageBox.information(self, "Инструкция", INSTRUCTION_HTML)
+        show_html_dialog(self, "Инструкция", INSTRUCTION_HTML)
 
     def show_about(self):
         QMessageBox.about(self, "О программе", about_html())

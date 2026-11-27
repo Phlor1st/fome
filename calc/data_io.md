@@ -59,7 +59,7 @@
 |--------------------------------------------------|-------------------------------------|
 | `load_experimental_spectrum(path)`               | → `(wavelength_nm, values_percent)` |
 | `save_table(path, columns, header_lines)`        | общая запись столбцов               |
-| `save_spectrum(path, spectrum, keys, material, x_axis)` | выбранные графики от λ (или от E при `x_axis="ev"`) |
+| `save_spectrum(path, spectrum, keys, material, x_axis)` | выбранные графики от λ, нм (при `x_axis="ev"` — ещё столбец E, эВ) |
 | `save_angular_spectrum(path, angular, keys, material)`  | выбранные графики от угла; λ и E в шапке |
 | `angular_file_name("gold", 633)`                 | → `"gold_633nm.txt"` — λ в имени файла |
 
