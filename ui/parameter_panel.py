@@ -25,7 +25,7 @@ from calc.parameters import (
 )
 from calc.plasma_frequency import bound_plasma_frequencies, free_plasma_frequency
 from calc.units import make_wavelength_grid
-from ui.scientific_input import ScientificInput
+from ui.scientific_input import ScientificInput, hide_spin_buttons
 
 
 def spin_box(value, minimum, maximum, decimals=3, step=1.0, suffix=""):
@@ -52,6 +52,25 @@ def fit_table_height(table, rows):
     for row in range(rows):
         height += table.rowHeight(row)
     table.setFixedHeight(height)
+
+
+def fit_table_width(table):
+    """Не даёт сжать таблицу уже, чем нужно, чтобы числа в ячейках были видны.
+
+    QTableWidget сам не учитывает ширину виджетов в ячейках, и при узкой
+    панели столбцы сжимались до нуля. Шире панели — горизонтальная прокрутка.
+    """
+    header = table.horizontalHeader()
+    widths = []
+    for column in range(table.columnCount()):
+        cell = table.cellWidget(0, column)
+        cell_width = cell.sizeHint().width() if cell is not None else 0
+        widths.append(max(cell_width, header.sectionSizeFromContents(column).width()))
+    # Растягиваемые столбцы делят место поровну, поэтому каждому — не меньше самого широкого
+    header.setMinimumSectionSize(max(widths[1:]))
+    width = table.verticalHeader().sizeHint().width() + 2 * table.frameWidth()
+    table.setMinimumWidth(width + widths[0] + max(widths[1:]) * (len(widths) - 1))
+
 
 class ParameterPanel(QWidget):
     """Собирает ввод в объект Material и сообщает об изменениях сигналом changed."""
@@ -135,16 +154,21 @@ class ParameterPanel(QWidget):
                 ScientificInput(
                     defaults.concentration_cm3, 0, max_exponent=24,
                     max_value=LIMITS['bound.concentration_cm3'][1],
+                    buttons=False,
                 ),
                 spin_box(defaults.mass_in_me, 0.001, 1000.0, decimals=3, step=0.1),
                 spin_box(defaults.wavelength_nm, 100.0, 10_000.0, decimals=1, step=10.0),
                 spin_box(defaults.damping_cm1, -100_000.0, 100_000.0, decimals=1, step=100.0),
             )
+            # В ячейках без стрелок: иначе в узком столбце видны только стрелки, а не число
+            for widget in widgets[1:]:
+                hide_spin_buttons(widget)
             for column, widget in enumerate(widgets):
                 self.mode_table.setCellWidget(row, column, widget)
             self._watch(*widgets)
             self.mode_rows.append(widgets)
         self.mode_table.resizeRowsToContents()
+        fit_table_width(self.mode_table)
         layout.addWidget(self.mode_table)
         return group
 

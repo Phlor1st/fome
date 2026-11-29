@@ -3,7 +3,18 @@
 import math
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QDoubleSpinBox, QHBoxLayout, QLabel, QSpinBox, QWidget
+from PySide6.QtWidgets import QAbstractSpinBox, QDoubleSpinBox, QHBoxLayout, QLabel, QSpinBox, QWidget
+
+
+def hide_spin_buttons(box):
+    """Убирает стрелки у поля ввода числа.
+
+    В стиле Windows 11 стрелки занимают ~70 px и в узкой ячейке таблицы
+    закрывают само число. Значение по-прежнему меняется колёсиком мыши
+    и клавишами ↑/↓.
+    """
+    box.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+    box.setToolTip("Введите число; колёсико мыши или ↑/↓ меняют значение")
 
 
 class ScientificInput(QWidget):
@@ -12,7 +23,8 @@ class ScientificInput(QWidget):
     valueChanged = Signal(float)
 
     def __init__(self, mantissa=0.0, exponent=0, max_exponent=24,
-                 max_value=None, parent=None):
+                 max_value=None, buttons=True, parent=None):
+        """buttons=False — без стрелок (для ячеек таблицы, где мало места)."""
         super().__init__(parent)
         # Предел самого числа, например N0 ≤ 1e23: при степени 23
         # мантисса ограничивается, чтобы нельзя было ввести 9.999e23.
@@ -27,6 +39,10 @@ class ScientificInput(QWidget):
         self.exponent = QSpinBox()
         self.exponent.setRange(0, max_exponent)
         self.exponent.setValue(exponent)
+
+        if not buttons:
+            for box in (self.mantissa, self.exponent):
+                hide_spin_buttons(box)
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
