@@ -21,6 +21,11 @@ from PySide6.QtWidgets import (
 )
 
 from calc.data_io import save_spectrum
+from calc.presets import (
+    get_preset_material,
+    get_preset_names,
+    get_preset_thickness,
+)
 from calc.spectrum import SPECTRUM_QUANTITIES, calculate_spectrum
 from ui.angular_window import AngularWindow
 from ui.film_window import FilmWindow
@@ -61,6 +66,22 @@ def show_html_dialog(parent, title, html):
     available = dialog.screen().availableGeometry()
     dialog.resize(min(720, available.width() - 40), int(available.height() * 0.8))
     dialog.exec()
+
+
+def show_window(window):
+    """Показывает окно и выводит его наверх.
+
+    Свёрнутое или ещё не показанное окно разворачивается на весь экран:
+    по заданию графики должны быть во весь экран, а фиксированный размер
+    не помещается на экран ноутбука 1366×768.
+    """
+    if window.isVisible() and not window.isMinimized():
+        window.raise_()
+        window.activateWindow()
+        return
+    window.showMaximized()
+    window.raise_()
+    window.activateWindow()
 
 
 class MainWindow(QMainWindow):
@@ -161,6 +182,13 @@ class MainWindow(QMainWindow):
         file_menu.addSeparator()
         self._add_action(file_menu, "Выход", self.close, "Ctrl+Q")
 
+        examples_menu = menu.addMenu('Примеры')
+        for name in get_preset_names():
+            self._add_action(
+                examples_menu, name,
+                lambda _=False, n=name: self.load_preset(n),
+            )
+
         windows_menu = menu.addMenu("Окна")
         self._add_action(windows_menu, "Плёнка и эксперимент", self.open_film_window)
         self._add_action(windows_menu, "Падение под углом", self.open_angular_window)
@@ -229,17 +257,24 @@ class MainWindow(QMainWindow):
             save_spectrum(path, self.spectrum, keys, self.panel.material(), x_axis=self.x_axis.currentData())
             self.statusBar().showMessage(f"Сохранено: {path}", 5000)
 
+    def load_preset(self, name):
+        """Подставляет в панель параметры примера из меню «Примеры»."""
+        self.panel.set_model(
+            get_preset_material(name), get_preset_thickness(name)
+        )
+        self.statusBar().showMessage(f'Пример: {name}', 5000)
+
     def open_film_window(self):
+        """Открывает окно плёнки, впервые — на весь экран."""
         if self.film_window is None:
             self.film_window = FilmWindow(self.panel)
-        self.film_window.show()
-        self.film_window.raise_()
+        show_window(self.film_window)
 
     def open_angular_window(self):
+        """Открывает окно падения под углом, впервые — на весь экран."""
         if self.angular_window is None:
             self.angular_window = AngularWindow(self.panel)
-        self.angular_window.show()
-        self.angular_window.raise_()
+        show_window(self.angular_window)
 
     def show_instruction(self):
         show_html_dialog(self, "Инструкция", INSTRUCTION_HTML)
