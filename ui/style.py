@@ -32,11 +32,15 @@ NORMALIZATION_MODES = {
 }
 
 
+# Кегль заголовков графиков; в узком столбце plot_grid его уменьшает
+TITLE_FONT_SIZE = 12
+
+
 def apply_matplotlib_style():
     """Крупные шрифты и сетка — вызывается один раз при запуске."""
     rcParams.update({
         "font.size": 11,
-        "axes.titlesize": 12,
+        "axes.titlesize": TITLE_FONT_SIZE,
         "axes.titleweight": "bold",
         "axes.grid": True,
         "grid.alpha": 0.35,

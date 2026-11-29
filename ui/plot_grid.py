@@ -8,7 +8,7 @@ from matplotlib.figure import Figure
 import numpy as np
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
-from ui.style import EXPERIMENT_LINE_WIDTH, LINE_WIDTH
+from ui.style import EXPERIMENT_LINE_WIDTH, LINE_WIDTH, TITLE_FONT_SIZE
 
 
 HINT_TEXT = (
@@ -105,6 +105,8 @@ class PlotGrid(QWidget):
         self._last_panels = []
         self._last_notes = {}
         self.canvas.mpl_connect('button_press_event', self._on_click)
+        self.canvas.mpl_connect('resize_event', lambda _event: self._fit_titles())
+        self._columns = 1
         self.hint = QLabel(HINT_TEXT)
         self.hint.setStyleSheet('color: gray;')
 
@@ -180,4 +182,20 @@ class PlotGrid(QWidget):
                 ax.set_ylim(old_limits[panel.key][1])
             self._axes_by_key[panel.key] = ax
 
+        self._columns = columns
+        self._fit_titles()
         self.canvas.draw_idle()
+
+    def _fit_titles(self):
+        """Уменьшает шрифт заголовков, если они не влезают в ширину столбца.
+
+        Иначе в окне шириной ~1400 px соседние заголовки налезают друг на друга.
+        """
+        column_width_pt = self.figure.get_figwidth() * 72 / self._columns
+        for ax in self._axes_by_key.values():
+            title = ax.title.get_text()
+            if not title:
+                continue
+            # Ширина жирного символа ≈ 0,62 кегля; 0,9 — запас на поля между осями
+            fitting = 0.9 * column_width_pt / (0.62 * len(title))
+            ax.title.set_fontsize(max(7.0, min(TITLE_FONT_SIZE, fitting)))
