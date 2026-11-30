@@ -31,6 +31,10 @@ from ui.angular_window import AngularWindow
 from ui.film_window import FilmWindow
 from ui.help_texts import APP_NAME, INSTRUCTION_HTML, about_html
 from ui.parameter_panel import ParameterPanel
+from ui.params_dialogs import (
+    load_parameters_dialog,
+    save_parameters_dialog,
+)
 from ui.plot_grid import Curve, Panel, PlotGrid
 from ui.style import COLORS, NORMALIZATION_MODES, normalize
 
@@ -178,6 +182,14 @@ class MainWindow(QMainWindow):
         menu = self.menuBar()
 
         file_menu = menu.addMenu("Файл")
+        self._add_action(
+            file_menu, 'Загрузить параметры…', self.load_parameters, 'Ctrl+O'
+        )
+        self._add_action(
+            file_menu, 'Сохранить параметры…', self.save_parameters,
+            'Ctrl+Shift+S',
+        )
+        file_menu.addSeparator()
         self._add_action(file_menu, "Сохранить отмеченные графики…", self.save, "Ctrl+S")
         file_menu.addSeparator()
         self._add_action(file_menu, "Выход", self.close, "Ctrl+Q")
@@ -256,6 +268,18 @@ class MainWindow(QMainWindow):
         if path:
             save_spectrum(path, self.spectrum, keys, self.panel.material(), x_axis=self.x_axis.currentData())
             self.statusBar().showMessage(f"Сохранено: {path}", 5000)
+
+    def save_parameters(self):
+        """Сохраняет все параметры среды в файл (меню «Файл»)."""
+        path = save_parameters_dialog(self, self.panel)
+        if path:
+            self.statusBar().showMessage(f'Параметры сохранены: {path}', 5000)
+
+    def load_parameters(self):
+        """Загружает параметры среды из файла (меню «Файл»)."""
+        name = load_parameters_dialog(self, self.panel)
+        if name is not None:
+            self.statusBar().showMessage(f'Загружены параметры: {name}', 5000)
 
     def load_preset(self, name):
         """Подставляет в панель параметры примера из меню «Примеры»."""
