@@ -263,6 +263,27 @@ class ParameterPanel(QWidget):
             wavelength.setValue(mode.wavelength_nm)
             damping.setValue(mode.damping_cm1)
 
+    def wavelength_range(self):
+        """Возвращает (от, до, точек) или None без группы диапазона."""
+        if not hasattr(self, 'wl_start'):
+            return None
+        return (
+            self.wl_start.value(), self.wl_stop.value(), self.points.value()
+        )
+
+    def set_wavelength_range(self, start, stop, points):
+        """Записывает диапазон длин волн, если группа диапазона есть."""
+        if not hasattr(self, 'wl_start'):
+            return
+        # Сначала конец, потом начало: иначе start >= stop на полпути.
+        if start >= self.wl_stop.value():
+            self.wl_stop.setValue(stop)
+            self.wl_start.setValue(start)
+        else:
+            self.wl_start.setValue(start)
+            self.wl_stop.setValue(stop)
+        self.points.setValue(points)
+
     def wavelength_grid(self):
         start, stop = self.wl_start.value(), self.wl_stop.value()
         if start >= stop:

@@ -25,6 +25,10 @@ from calc.film import count_generation_points
 from calc.spectrum import calculate_spectrum
 from ui.fit_panel import FitPanel
 from ui.parameter_panel import ParameterPanel
+from ui.params_dialogs import (
+    load_parameters_dialog,
+    save_parameters_dialog,
+)
 from ui.plot_grid import Curve, Panel, PlotGrid
 from ui.style import COLORS
 
@@ -167,8 +171,28 @@ class FilmWindow(QMainWindow):
         grid.addWidget(save_nk, 1, 4)
         grid.addWidget(save_tr, 2, 4)
         grid.addWidget(self.autoscale, 1, 5)
+
+        # Параметры в файл и обратно: продолжить подгонку в другой день.
+        load_params = QPushButton('📂 Загрузить параметры…')
+        load_params.clicked.connect(self.load_parameters)
+        save_params = QPushButton('💾 Сохранить параметры…')
+        save_params.clicked.connect(self.save_parameters)
+        grid.addWidget(load_params, 3, 4)
+        grid.addWidget(save_params, 3, 5)
         grid.setColumnStretch(3, 1)
         return grid
+
+    def save_parameters(self):
+        """Сохраняет текущие параметры (общие с главным) в файл."""
+        path = save_parameters_dialog(self, self.panel)
+        if path:
+            self.statusBar().showMessage(f'Параметры сохранены: {path}', 5000)
+
+    def load_parameters(self):
+        """Загружает параметры из файла в обе панели."""
+        name = load_parameters_dialog(self, self.panel)
+        if name is not None:
+            self.statusBar().showMessage(f'Загружены параметры: {name}', 5000)
 
     # ---------- синхронизация панелей ----------
 

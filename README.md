@@ -48,6 +48,7 @@ fitting          — подбор параметров, минимизирующ
 | [oblique_reflection](calc/oblique_reflection.md) | TE/TM-отражение под углом $\theta$ |
 | [film](calc/film.md)                   | Пропускание и отражение плёнки в %                |
 | [presets](calc/presets.py)             | Примеры сред для меню «Примеры»                   |
+| [params_io](calc/params_io.py)         | Сохранение и загрузка параметров среды (JSON)     |
 | [spectrum](calc/spectrum.md)           | Все величины как функции длины волны              |
 | [angular_spectrum](calc/angular_spectrum.md) | Все величины как функции угла падения       |
 | [data_io](calc/data_io.md)             | Импорт эксперимента и экспорт в ASCII             |
